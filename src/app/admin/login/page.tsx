@@ -22,7 +22,11 @@ export default function AdminLoginPage() {
     setLoading(true)
     const res = await signIn('credentials', { email, password, redirect: false })
     if (!res || res.error) {
-      toast.error('Correo o contraseña incorrectos')
+      toast.error(
+        res?.error === 'BLOQUEADO'
+          ? 'Demasiados intentos. Espera 15 minutos e inténtalo de nuevo.'
+          : 'Correo o contraseña incorrectos'
+      )
       setLoading(false)
       return
     }

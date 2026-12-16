@@ -29,7 +29,12 @@ export async function PUT(req: NextRequest, ctx: Ctx) {
   }
 }
 
-const patchSchema = z.object({ activo: z.boolean().optional(), destacado: z.boolean().optional() })
+const patchSchema = z.object({
+  activo: z.boolean().optional(),
+  destacado: z.boolean().optional(),
+  // Marca la prenda como agotada: todas sus unidades (y las de cada talla/color) pasan a 0
+  agotar: z.literal(true).optional(),
+})
 
 export async function PATCH(req: NextRequest, ctx: Ctx) {
   const params = await ctx.params
@@ -39,8 +44,12 @@ export async function PATCH(req: NextRequest, ctx: Ctx) {
   const parsed = patchSchema.safeParse(await req.json().catch(() => null))
   if (!parsed.success) return NextResponse.json({ error: 'Datos inválidos' }, { status: 400 })
 
+  const { agotar, ...cambios } = parsed.data
   try {
-    const producto = await prisma.producto.update({ where: { id: params.id }, data: parsed.data })
+    const producto = await prisma.$transaction(async (tx) => {
+      if (agotar) await tx.variante.updateMany({ where: { productoId: params.id }, data: { stock: 0 } })
+      return tx.producto.update({ where: { id: params.id }, data: { ...cambios, ...(agotar ? { stock: 0 } : {}) } })
+    })
     return NextResponse.json(producto)
   } catch {
     return NextResponse.json({ error: 'Producto no encontrado' }, { status: 404 })

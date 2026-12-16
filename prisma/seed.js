@@ -11,21 +11,32 @@ const prisma = new PrismaClient()
 
 async function main() {
   const email = (process.env.ADMIN_EMAIL || 'admin@tienda.com').toLowerCase().trim()
-  const password = process.env.ADMIN_PASSWORD || 'admin123'
+  // En producción nunca se usa una contraseña por defecto: si no se define ADMIN_PASSWORD,
+  // se genera una aleatoria y se muestra UNA sola vez en los logs del primer arranque.
+  const produccion = process.env.NODE_ENV === 'production'
+  const generada = !process.env.ADMIN_PASSWORD && produccion
+  const password =
+    process.env.ADMIN_PASSWORD || (produccion ? require('crypto').randomBytes(12).toString('base64url') : 'admin123')
 
   const admins = await prisma.usuario.count({ where: { rol: 'ADMIN' } })
   if (admins === 0) {
     await prisma.usuario.upsert({
       where: { email },
-      update: { rol: 'ADMIN', password: await bcrypt.hash(password, 10) },
+      update: { rol: 'ADMIN', password: await bcrypt.hash(password, 12) },
       create: {
         email,
         nombre: 'Administrador',
-        password: await bcrypt.hash(password, 10),
+        password: await bcrypt.hash(password, 12),
         rol: 'ADMIN',
       },
     })
     console.log(`[seed] Usuario administrador creado: ${email}`)
+    if (generada) {
+      console.log(`[seed] Contraseña inicial del panel: ${password}`)
+      console.log('[seed] Cámbiala al entrar (Panel → Configuración → Acceso al panel).')
+    } else if (produccion && password.length < 10) {
+      console.warn('[seed] AVISO: ADMIN_PASSWORD es muy corta. Usa al menos 10 caracteres.')
+    }
   }
 
   await prisma.configuracion.upsert({ where: { id: 1 }, update: {}, create: { id: 1 } })

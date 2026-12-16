@@ -136,10 +136,10 @@ export default async function ProductoPage(props: Props) {
                     content: (
                       <>
                         <p>
-                          Enviamos a toda Colombia por {formatPrice(config.costoEnvio)}
+                          Enviamos a {config.zonaEnvio} por {formatPrice(config.costoEnvio)}
                           {config.envioGratisDesde ? `, y gratis en compras desde ${formatPrice(config.envioGratisDesde)}` : ''}.
                         </p>
-                        <p className="mt-2">Entrega estimada de 2 a 5 días hábiles según tu ciudad.</p>
+                        <p className="mt-2">Entrega estimada: {config.tiempoEntrega}.</p>
                       </>
                     ),
                   },

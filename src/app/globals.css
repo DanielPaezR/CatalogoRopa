@@ -3,6 +3,10 @@
 @tailwind utilities;
 
 @layer base {
+  :root {
+    --brand: 28 25 23;
+    --brand-contrast: 255 255 255;
+  }
   h1, h2, h3 {
     @apply font-display tracking-tight;
   }
@@ -71,8 +75,8 @@
     @apply text-[11px] font-medium uppercase tracking-wide2;
   }
   .cta {
-    @apply inline-flex h-12 items-center justify-center gap-2 bg-ink px-8 text-[12px] font-medium uppercase tracking-label text-white
-      transition-colors duration-300 hover:bg-black disabled:cursor-not-allowed disabled:bg-stone-300
+    @apply inline-flex h-12 items-center justify-center gap-2 bg-brand px-8 text-[12px] font-medium uppercase tracking-label text-brand-contrast
+      transition-opacity duration-300 hover:opacity-90 disabled:cursor-not-allowed disabled:bg-stone-300 disabled:text-white
       focus:outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2;
   }
   .cta-outline {

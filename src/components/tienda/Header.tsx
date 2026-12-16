@@ -14,6 +14,7 @@ type Categoria = { nombre: string; slug: string; portada: string | null }
 
 type Props = {
   nombreTienda: string
+  logo: string | null
   anuncios: string[]
   categorias: Categoria[]
 }
@@ -27,7 +28,7 @@ function AnnouncementBar({ anuncios }: { anuncios: string[] }) {
   }, [anuncios.length])
   if (!anuncios.length) return null
   return (
-    <div className="relative flex h-9 items-center justify-center overflow-hidden bg-ink px-4 text-white">
+    <div className="relative flex h-9 items-center justify-center overflow-hidden bg-brand px-4 text-brand-contrast">
       <p key={i} className="animate-slide-down truncate text-[10px] uppercase tracking-[0.12em] sm:text-[11px] sm:tracking-label">
         {anuncios[i]}
       </p>
@@ -35,7 +36,7 @@ function AnnouncementBar({ anuncios }: { anuncios: string[] }) {
   )
 }
 
-export default function Header({ nombreTienda, anuncios, categorias }: Props) {
+export default function Header({ nombreTienda, logo, anuncios, categorias }: Props) {
   const { count, setOpen, ready } = useCart()
   const fav = useFavorites()
   const pathname = usePathname()
@@ -106,7 +107,16 @@ export default function Header({ nombreTienda, anuncios, categorias }: Props) {
             </div>
 
             <Link href="/" className="whitespace-nowrap text-center text-lg font-medium uppercase tracking-[0.32em] sm:text-xl lg:text-[22px]">
-              {nombreTienda}
+              {logo ? (
+                // Sobre la portada el logo se muestra en blanco para que se lea encima de la foto
+                <img
+                  src={logo}
+                  alt={nombreTienda}
+                  className={cn('mx-auto h-8 w-auto max-w-[160px] object-contain transition sm:h-10', !solid && 'brightness-0 invert')}
+                />
+              ) : (
+                nombreTienda
+              )}
             </Link>
 
             <div className="flex items-center justify-end gap-0.5 sm:gap-2">
@@ -160,7 +170,11 @@ export default function Header({ nombreTienda, anuncios, categorias }: Props) {
           <div className="absolute inset-0 animate-fade-in bg-black/40" onClick={() => setMenu(false)} />
           <div className="absolute inset-y-0 left-0 flex w-full max-w-sm animate-slide-in-left flex-col bg-white">
             <div className="flex h-16 items-center justify-between px-4">
-              <span className="text-lg font-medium uppercase tracking-[0.32em]">{nombreTienda}</span>
+              {logo ? (
+                <img src={logo} alt={nombreTienda} className="h-8 w-auto max-w-[140px] object-contain" />
+              ) : (
+                <span className="text-lg font-medium uppercase tracking-[0.32em]">{nombreTienda}</span>
+              )}
               <button className="icon-btn -mr-2" onClick={() => setMenu(false)} aria-label="Cerrar menú">
                 <XIcon width={22} height={22} />
               </button>

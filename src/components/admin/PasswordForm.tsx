@@ -45,11 +45,11 @@ export default function PasswordForm({ email }: { email: string }) {
       </div>
       <div>
         <label className="label" htmlFor="pw-nueva">Nueva contraseña *</label>
-        <input id="pw-nueva" type="password" required minLength={8} autoComplete="new-password" className="input" value={form.nueva} onChange={(e) => setForm({ ...form, nueva: e.target.value })} />
+        <input id="pw-nueva" type="password" required minLength={10} autoComplete="new-password" className="input" value={form.nueva} onChange={(e) => setForm({ ...form, nueva: e.target.value })} />
       </div>
       <div>
         <label className="label" htmlFor="pw-confirmar">Confirmar *</label>
-        <input id="pw-confirmar" type="password" required minLength={8} autoComplete="new-password" className="input" value={form.confirmar} onChange={(e) => setForm({ ...form, confirmar: e.target.value })} />
+        <input id="pw-confirmar" type="password" required minLength={10} autoComplete="new-password" className="input" value={form.confirmar} onChange={(e) => setForm({ ...form, confirmar: e.target.value })} />
       </div>
       <div className="sm:col-span-2">
         <button type="submit" disabled={busy} className="btn-outline">

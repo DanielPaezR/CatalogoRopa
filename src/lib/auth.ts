@@ -5,6 +5,7 @@ import bcrypt from 'bcryptjs'
 import { redirect } from 'next/navigation'
 import { NextResponse } from 'next/server'
 import { prisma } from './db'
+import { estaBloqueado, limpiarFallos, registrarFallo } from './limite-intentos'
 
 // Permite desplegar sin configurar NEXTAUTH_URL (p. ej. en Railway): se usa el
 // dominio público de Railway o, en su defecto, el host de la petición.
@@ -25,7 +26,7 @@ function resolveSecret() {
 
 export const authOptions: NextAuthOptions = {
   secret: resolveSecret(),
-  session: { strategy: 'jwt', maxAge: 60 * 60 * 24 * 7 },
+  session: { strategy: 'jwt', maxAge: 60 * 60 * 24 * 3 },
   pages: { signIn: '/admin/login' },
   providers: [
     CredentialsProvider({
@@ -34,17 +35,26 @@ export const authOptions: NextAuthOptions = {
         email: { label: 'Email', type: 'email' },
         password: { label: 'Contraseña', type: 'password' },
       },
-      async authorize(credentials) {
+      async authorize(credentials, req) {
         const email = credentials?.email?.toLowerCase().trim()
         const password = credentials?.password
         if (!email || !password) return null
 
+        const cabeceras = (req?.headers ?? {}) as Record<string, string | undefined>
+        const ip = (cabeceras['x-forwarded-for'] ?? '').split(',')[0].trim() || 'desconocida'
+        const clave = `${ip}|${email}`
+        if (estaBloqueado(clave)) throw new Error('BLOQUEADO')
+
         const usuario = await prisma.usuario.findUnique({ where: { email } })
-        if (!usuario) return null
+        // Se compara siempre contra un hash para no revelar por tiempo si el correo existe
+        const hash = usuario?.password ?? '$2a$12$C6UzMDM.H6dfI/f/IKcEeO5BvCvbUEp5x3k0x6vu1lsLA0q8OSV8i'
+        const ok = await bcrypt.compare(password, hash)
+        if (!usuario || !ok) {
+          registrarFallo(clave)
+          return null
+        }
 
-        const ok = await bcrypt.compare(password, usuario.password)
-        if (!ok) return null
-
+        limpiarFallos(clave)
         return { id: usuario.id, email: usuario.email, nombre: usuario.nombre, role: usuario.rol }
       },
     }),

@@ -1,0 +1,4 @@
+referencia,nombre,categoria,precio,precio_antes,tallas,colores,unidades,fotos,descripcion,destacado,visible
+BN-001,Camiseta oversize básica,Camisetas,59900,,S|M|L|XL,Negro|Blanco,10,BN-001-1.jpg|BN-001-2.jpg,"Algodón 100 %, corte oversize. Lavar en frío.",si,si
+BN-002,Jean recto clásico,Pantalones,129900,159900,28|30|32|34,,28:2|30:5|32:0|34:3,jean-recto-frente.jpg|jean-recto-detalle.jpg,Denim rígido de tiro medio.,si,si
+BN-003,Chaqueta de pana,Chaquetas,189900,,M|L,Café,agotado,,"Pana gruesa, forro interno. Sin fotos en la columna: usa las que empiezan por BN-003.",no,si

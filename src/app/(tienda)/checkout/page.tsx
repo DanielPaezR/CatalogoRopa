@@ -20,6 +20,8 @@ export default async function CheckoutPage() {
       envioGratisDesde={config.envioGratisDesde}
       metodos={metodos}
       infoTransferencia={config.infoTransferencia}
+      ciudadesEnvio={config.ciudadesEnvio}
+      zonaEnvio={config.zonaEnvio}
     />
   )
 }

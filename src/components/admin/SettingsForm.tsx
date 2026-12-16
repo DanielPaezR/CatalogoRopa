@@ -5,10 +5,16 @@ import { useState } from 'react'
 import toast from 'react-hot-toast'
 import ImageUploader from './ImageUploader'
 import MoneyInput from './MoneyInput'
+import TagInput from './TagInput'
 import { Toggle } from './ProductRowActions'
 
 export type Settings = {
   nombreTienda: string
+  logo: string | null
+  colorMarca: string
+  zonaEnvio: string
+  tiempoEntrega: string
+  ciudadesEnvio: string[]
   eslogan: string
   anuncio: string | null
   heroTitulo: string
@@ -97,6 +103,27 @@ export default function SettingsForm({ initial, wompi }: { initial: Settings; wo
             <input className="input" {...txt('anuncio')} />
           </Field>
         </div>
+        <Field label="Logo" hint="PNG con fondo transparente se ve mejor. Si no subes uno, se muestra el nombre.">
+          <ImageUploader single logo value={s.logo ? [s.logo] : []} onChange={(v) => setS({ ...s, logo: v[0] ?? null })} />
+        </Field>
+        <Field label="Color de marca" hint="Botones y barra de anuncio usan este color.">
+          <div className="flex items-center gap-3">
+            <input
+              type="color"
+              value={s.colorMarca}
+              onChange={(e) => setS({ ...s, colorMarca: e.target.value })}
+              className="h-11 w-14 cursor-pointer rounded-lg border border-sand-300 bg-white p-1"
+              aria-label="Elegir color de marca"
+            />
+            <input
+              className="input font-mono"
+              value={s.colorMarca}
+              onChange={(e) => setS({ ...s, colorMarca: e.target.value })}
+              pattern="#[0-9a-fA-F]{6}"
+              aria-label="Código del color de marca"
+            />
+          </div>
+        </Field>
       </section>
 
       <section className="card grid gap-4 p-6 sm:grid-cols-2">
@@ -162,6 +189,17 @@ export default function SettingsForm({ initial, wompi }: { initial: Settings; wo
 
       <section className="card grid gap-4 p-6 sm:grid-cols-2">
         <h2 className="font-sans text-base font-semibold sm:col-span-2">Envíos</h2>
+        <Field label="Zona de envíos" hint='Se muestra en la tienda: "Envíos a …". Ej: el Valle de Aburrá'>
+          <input className="input" {...txt('zonaEnvio')} />
+        </Field>
+        <Field label="Tiempo de entrega" hint="Ej: 24 a 48 horas">
+          <input className="input" {...txt('tiempoEntrega')} />
+        </Field>
+        <div className="sm:col-span-2">
+          <Field label="Municipios donde entregas" hint="Si agregas municipios, el cliente solo podrá elegir uno de ellos al comprar. Vacío = cualquier ciudad.">
+            <TagInput value={s.ciudadesEnvio} onChange={(v) => setS({ ...s, ciudadesEnvio: v })} placeholder="Escribe y presiona Enter (Medellín, Envigado…)" />
+          </Field>
+        </div>
         <Field label="Costo de envío">
           <MoneyInput value={s.costoEnvio} onChange={(v) => setS({ ...s, costoEnvio: v ?? 0 })} />
         </Field>

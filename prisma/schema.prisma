@@ -124,6 +124,9 @@ model PedidoItem {
 model Configuracion {
   id                Int      @id @default(1)
   nombreTienda      String   @default("ModaStyle")
+  // Identidad de marca
+  logo              String?
+  colorMarca        String   @default("#1c1917")
   eslogan           String   @default("Ropa que habla por ti")
   anuncio           String?  @default("Envío gratis en compras superiores a $200.000")
   heroTitulo        String   @default("Nueva colección")
@@ -141,6 +144,10 @@ model Configuracion {
   instagram         String?
   facebook          String?
   tiktok            String?
+  // Envíos: texto de zona ("toda Colombia", "el Valle de Aburrá"), tiempo y ciudades permitidas (vacío = cualquiera)
+  zonaEnvio         String   @default("toda Colombia")
+  tiempoEntrega     String   @default("2 a 5 días hábiles")
+  ciudadesEnvio     String[]
   costoEnvio        Int      @default(12000)
   envioGratisDesde  Int?     @default(200000)
   infoTransferencia String?

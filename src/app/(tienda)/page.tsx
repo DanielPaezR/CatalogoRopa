@@ -153,7 +153,7 @@ export default async function HomePage() {
         </section>
       )}
 
-      <Marquee items={['Nueva colección', 'Envíos a toda Colombia', config.pagoContraentrega ? 'Paga al recibir' : 'Compra segura', 'Cambios fáciles']} />
+      <Marquee items={['Nueva colección', `Envíos a ${config.zonaEnvio}`, config.pagoContraentrega ? 'Paga al recibir' : 'Compra segura', 'Cambios fáciles']} />
 
       {/* ---------- Ofertas ---------- */}
       {ofertas.length > 0 && (
@@ -174,8 +174,8 @@ export default async function HomePage() {
         {[
           {
             icon: TruckIcon,
-            title: 'Envíos nacionales',
-            text: config.envioGratisDesde ? `Gratis en compras desde ${formatPrice(config.envioGratisDesde)}.` : 'Llegamos a toda Colombia.',
+            title: `Envíos a ${config.zonaEnvio}`,
+            text: config.envioGratisDesde ? `Gratis en compras desde ${formatPrice(config.envioGratisDesde)}.` : `Llegamos a ${config.zonaEnvio}.`,
           },
           {
             icon: ShieldIcon,

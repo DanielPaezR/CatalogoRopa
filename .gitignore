@@ -13,3 +13,7 @@ npm-debug.log*
 .vercel
 .vscode/
 .idea/
+
+# Catálogos de clientes reales: no se suben al repositorio (solo el ejemplo)
+catalogo/*
+!catalogo/ejemplo/

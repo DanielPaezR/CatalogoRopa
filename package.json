@@ -11,7 +11,9 @@
     "postinstall": "prisma generate",
     "db:push": "prisma db push",
     "db:seed": "node prisma/seed.js",
-    "db:studio": "prisma studio"
+    "db:studio": "prisma studio",
+    "importar": "node scripts/importar-catalogo.mjs",
+    "test:e2e": "node tests/e2e/tienda.mjs"
   },
   "dependencies": {
     "@prisma/client": "5.22.0",
@@ -34,6 +36,7 @@
     "eslint-config-next": "^16.5.2",
     "postcss": "^8.5.35",
     "prisma": "5.22.0",
+    "sharp": "^0.34.5",
     "tailwindcss": "^3.4.14",
     "typescript": "^5.6.3"
   }

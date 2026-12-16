@@ -73,12 +73,12 @@ export default async function ContactoPage() {
               open: true,
               content: (
                 <p>
-                  El envío a cualquier ciudad de Colombia cuesta {formatPrice(config.costoEnvio)}
+                  El envío a {config.zonaEnvio} cuesta {formatPrice(config.costoEnvio)}
                   {config.envioGratisDesde ? ` y es gratis en compras desde ${formatPrice(config.envioGratisDesde)}` : ''}.
                 </p>
               ),
             },
-            { title: '¿Cuánto tarda mi pedido?', content: <p>Entre 2 y 5 días hábiles según la ciudad. Te compartimos la guía para que sigas tu envío.</p> },
+            { title: '¿Cuánto tarda mi pedido?', content: <p>{config.tiempoEntrega[0].toUpperCase() + config.tiempoEntrega.slice(1)}. Te avisamos por WhatsApp cuando tu pedido salga.</p> },
             { title: '¿Cómo puedo pagar?', content: <p>Puedes pagar {pagos}.</p> },
             {
               title: '¿Y si no me queda?',

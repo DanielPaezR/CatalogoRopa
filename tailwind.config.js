@@ -14,6 +14,11 @@ module.exports = {
           200: '#e8e1d6',
           300: '#d6cbbb',
         },
+        // Color de marca de cada tienda (se define en Configuración → color de marca)
+        brand: {
+          DEFAULT: 'rgb(var(--brand) / <alpha-value>)',
+          contrast: 'rgb(var(--brand-contrast) / <alpha-value>)',
+        },
         bone: {
           DEFAULT: '#f3efe9',
           dark: '#e9e3da',

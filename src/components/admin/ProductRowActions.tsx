@@ -124,3 +124,32 @@ export default function ProductRowActions({
     </div>
   )
 }
+
+export function AgotarButton({ id, nombre, stock }: { id: string; nombre: string; stock: number }) {
+  const router = useRouter()
+  const [busy, setBusy] = useState(false)
+  if (stock <= 0) return <span className="chip bg-red-100 text-red-700">Agotado</span>
+
+  const agotar = async () => {
+    if (!confirm(`¿Marcar "${nombre}" como agotado? Sus unidades quedan en 0. Para volver a venderlo, edítalo y pon las unidades.`)) return
+    setBusy(true)
+    const res = await fetch(`/api/admin/productos/${id}`, {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ agotar: true }),
+    })
+    setBusy(false)
+    if (!res.ok) {
+      toast.error('No se pudo marcar como agotado')
+      return
+    }
+    toast.success('Marcado como agotado')
+    router.refresh()
+  }
+
+  return (
+    <button onClick={agotar} disabled={busy} className="rounded-full border border-sand-300 px-3 py-1 text-xs font-medium text-ink-soft hover:border-red-400 hover:text-red-700 disabled:opacity-50">
+      {busy ? 'Guardando…' : 'Marcar agotado'}
+    </button>
+  )
+}

@@ -3,7 +3,7 @@ import { Suspense } from 'react'
 import type { Prisma } from '@prisma/client'
 import PageHeader from '@/components/admin/PageHeader'
 import AdminSearch from '@/components/admin/AdminSearch'
-import ProductRowActions, { ActiveToggle } from '@/components/admin/ProductRowActions'
+import ProductRowActions, { ActiveToggle, AgotarButton } from '@/components/admin/ProductRowActions'
 import ProductImage from '@/components/tienda/ProductImage'
 import Pagination from '@/components/admin/Pagination'
 import { prisma } from '@/lib/db'
@@ -54,7 +54,7 @@ export default async function AdminProductosPage(props: { searchParams: Promise<
   }
 
   const chip = (active: boolean) =>
-    cn('rounded-full border px-3 py-1 text-sm', active ? 'border-ink bg-ink text-white' : 'border-sand-300 bg-white hover:border-ink')
+    cn('shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-sm', active ? 'border-ink bg-ink text-white' : 'border-sand-300 bg-white hover:border-ink')
 
   return (
     <>
@@ -95,7 +95,41 @@ export default async function AdminProductosPage(props: { searchParams: Promise<
           <Link href="/admin/productos/nuevo" className="btn-primary mt-6">+ Nuevo producto</Link>
         </div>
       ) : (
-        <div className="card overflow-hidden">
+        <>
+        {/* Celular: tarjetas fáciles de tocar */}
+        <ul className="space-y-3 md:hidden">
+          {productos.map((p) => (
+            <li key={p.id} className={cn('card p-3', !p.activo && 'opacity-70')}>
+              <div className="flex gap-3">
+                <Link href={`/admin/productos/${p.id}`} className="h-24 w-[72px] shrink-0 overflow-hidden rounded-lg bg-sand-100">
+                  <ProductImage src={p.imagenes[0]} alt={p.nombre} />
+                </Link>
+                <div className="min-w-0 flex-1">
+                  <Link href={`/admin/productos/${p.id}`} className="block font-medium leading-snug">{p.nombre}</Link>
+                  <p className="mt-0.5 text-sm">
+                    {formatPrice(p.precio)}
+                    {p.precioAnterior && <span className="ml-1 text-xs text-stone-400 line-through">{formatPrice(p.precioAnterior)}</span>}
+                  </p>
+                  <p className="mt-0.5 text-xs text-stone-500">
+                    {p.stock > 0 ? `${p.stock} unidades` : 'Sin unidades'}
+                    {p.categoria ? ` · ${p.categoria.nombre}` : ''}
+                  </p>
+                  <div className="mt-2 flex items-center gap-2">
+                    <ActiveToggle id={p.id} activo={p.activo} />
+                    <span className="text-xs text-stone-500">{p.activo ? 'Visible' : 'Oculto'}</span>
+                  </div>
+                </div>
+              </div>
+              <div className="mt-3 flex items-center justify-between gap-2 border-t border-sand-200 pt-3">
+                <AgotarButton id={p.id} nombre={p.nombre} stock={p.stock} />
+                <Link href={`/admin/productos/${p.id}`} className="btn-outline px-4 py-1.5">Editar</Link>
+              </div>
+            </li>
+          ))}
+        </ul>
+
+        {/* Pantallas medianas y grandes: tabla */}
+        <div className="card hidden overflow-hidden md:block">
           <div className="overflow-x-auto">
             <table className="w-full text-sm">
               <thead className="border-b border-sand-200 bg-sand-50 text-left text-xs uppercase tracking-wider text-stone-500">
@@ -138,6 +172,11 @@ export default async function AdminProductosPage(props: { searchParams: Promise<
                       >
                         {p.stock}
                       </span>
+                      {p.stock > 0 && (
+                        <div className="mt-1.5">
+                          <AgotarButton id={p.id} nombre={p.nombre} stock={p.stock} />
+                        </div>
+                      )}
                     </td>
                     <td className="px-4 py-3">
                       <ActiveToggle id={p.id} activo={p.activo} />
@@ -151,6 +190,7 @@ export default async function AdminProductosPage(props: { searchParams: Promise<
             </table>
           </div>
         </div>
+        </>
       )}
 
       <Pagination page={page} pages={Math.ceil(total / PAGE)} basePath="/admin/productos" params={searchParams} />

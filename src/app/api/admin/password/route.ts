@@ -8,7 +8,12 @@ export const dynamic = 'force-dynamic'
 
 const schema = z.object({
   actual: z.string().min(1, 'Escribe tu contraseña actual'),
-  nueva: z.string().min(8, 'La nueva contraseña debe tener al menos 8 caracteres').max(100),
+  nueva: z
+    .string()
+    .min(10, 'La nueva contraseña debe tener al menos 10 caracteres')
+    .max(100)
+    .regex(/[a-zA-Z]/, 'La contraseña debe incluir letras')
+    .regex(/[0-9]/, 'La contraseña debe incluir números'),
   email: z.string().trim().toLowerCase().email('Correo inválido').optional(),
 })
 
@@ -34,7 +39,7 @@ export async function PUT(req: NextRequest) {
   await prisma.usuario.update({
     where: { id: usuario.id },
     data: {
-      password: await bcrypt.hash(parsed.data.nueva, 10),
+      password: await bcrypt.hash(parsed.data.nueva, 12),
       ...(parsed.data.email ? { email: parsed.data.email } : {}),
     },
   })

@@ -16,6 +16,11 @@ const opcional = (max: number) =>
 
 const schema = z.object({
   nombreTienda: texto(60).min(1, 'El nombre de la tienda es obligatorio'),
+  logo: opcional(1000),
+  colorMarca: z.string().trim().regex(/^#[0-9a-fA-F]{6}$/, 'El color de marca debe ser como #1c1917'),
+  zonaEnvio: texto(80).min(2, 'Escribe la zona de envíos'),
+  tiempoEntrega: texto(80).min(2, 'Escribe el tiempo de entrega'),
+  ciudadesEnvio: z.array(z.string().trim().min(2).max(60)).max(60).default([]),
   eslogan: texto(120),
   anuncio: opcional(160),
   heroTitulo: texto(80),

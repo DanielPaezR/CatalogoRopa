@@ -16,6 +16,8 @@ type Props = {
   envioGratisDesde: number | null
   metodos: string[]
   infoTransferencia: string | null
+  ciudadesEnvio: string[]
+  zonaEnvio: string
 }
 
 const DESCRIPCION_METODO: Record<string, string> = {
@@ -29,7 +31,7 @@ const CIUDADES = ['Bogotá', 'Medellín', 'Cali', 'Barranquilla', 'Cartagena', '
 
 const STORAGE = 'catalogo-ropa:cliente'
 
-export default function CheckoutForm({ costoEnvio, envioGratisDesde, metodos, infoTransferencia }: Props) {
+export default function CheckoutForm({ costoEnvio, envioGratisDesde, metodos, infoTransferencia, ciudadesEnvio, zonaEnvio }: Props) {
   const router = useRouter()
   const { items, ready, subtotal, clear } = useCart()
   useCartSync()
@@ -47,7 +49,7 @@ export default function CheckoutForm({ costoEnvio, envioGratisDesde, metodos, in
     }
   }, [])
 
-  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement>) =>
+  const set = (k: keyof typeof form) => (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) =>
     setForm((f) => ({ ...f, [k]: e.target.value }))
 
   const envio = calcularEnvio(subtotal, { costoEnvio, envioGratisDesde })
@@ -135,10 +137,24 @@ export default function CheckoutForm({ costoEnvio, envioGratisDesde, metodos, in
               </div>
               <div>
                 <label className="field-label" htmlFor="ciudad">Ciudad / municipio *</label>
-                <input id="ciudad" required list="ciudades" autoComplete="address-level2" className="field" value={form.ciudad} onChange={set('ciudad')} />
-                <datalist id="ciudades">
-                  {CIUDADES.map((c) => <option key={c} value={c} />)}
-                </datalist>
+                {ciudadesEnvio.length > 0 ? (
+                  <>
+                    <select id="ciudad" required className="field" value={form.ciudad} onChange={set('ciudad')}>
+                      <option value="">Elige tu municipio</option>
+                      {ciudadesEnvio.map((c) => (
+                        <option key={c} value={c}>{c}</option>
+                      ))}
+                    </select>
+                    <p className="mt-1.5 text-[12px] text-stone-500">Hacemos domicilios en {zonaEnvio}.</p>
+                  </>
+                ) : (
+                  <>
+                    <input id="ciudad" required list="ciudades" autoComplete="address-level2" className="field" value={form.ciudad} onChange={set('ciudad')} />
+                    <datalist id="ciudades">
+                      {CIUDADES.map((c) => <option key={c} value={c} />)}
+                    </datalist>
+                  </>
+                )}
               </div>
               <div className="sm:col-span-2">
                 <label className="field-label" htmlFor="notas">Notas del pedido (opcional)</label>

@@ -35,11 +35,14 @@ export default function ImageUploader({
   onChange,
   max = 10,
   single = false,
+  logo = false,
 }: {
   value: string[]
   onChange: (v: string[]) => void
   max?: number
   single?: boolean
+  /** Muestra la imagen completa (sin recortar), para logos */
+  logo?: boolean
 }) {
   const input = useRef<HTMLInputElement>(null)
   const [subiendo, setSubiendo] = useState(0)
@@ -97,8 +100,8 @@ export default function ImageUploader({
       {value.length > 0 && (
         <div className={cn('grid gap-3', single ? 'grid-cols-1 sm:max-w-xs' : 'grid-cols-3 sm:grid-cols-4 lg:grid-cols-5')}>
           {value.map((src, i) => (
-            <div key={src + i} className="group relative aspect-[3/4] overflow-hidden rounded-xl border border-sand-200 bg-sand-100">
-              <img src={src} alt="" className="h-full w-full object-cover" />
+            <div key={src + i} className={cn('group relative overflow-hidden rounded-xl border border-sand-200 bg-sand-100', logo ? 'flex h-28 items-center justify-center bg-white p-4' : 'aspect-[3/4]')}>
+              <img src={src} alt="" className={cn('h-full w-full', logo ? 'object-contain' : 'object-cover')} />
               {i === 0 && !single && <span className="chip absolute left-2 top-2 bg-ink text-white">Principal</span>}
               <button
                 type="button"

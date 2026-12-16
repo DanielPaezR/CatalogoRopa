@@ -67,3 +67,18 @@ export function baseUrlFromHeaders(headers: Headers) {
   const proto = headers.get('x-forwarded-proto') ?? (host.startsWith('localhost') ? 'http' : 'https')
   return `${proto.split(',')[0]}://${host.split(',')[0]}`
 }
+
+/** Convierte un color #rrggbb en "r g b" (para variables CSS) y elige texto claro u oscuro encima. */
+export function colorMarcaCss(hex: string | null | undefined) {
+  const limpio = /^#[0-9a-f]{6}$/i.test(hex ?? '') ? (hex as string) : '#1c1917'
+  const r = parseInt(limpio.slice(1, 3), 16)
+  const g = parseInt(limpio.slice(3, 5), 16)
+  const b = parseInt(limpio.slice(5, 7), 16)
+  // Luminancia relativa (WCAG) para decidir si el texto encima va blanco o negro
+  const canal = (c: number) => {
+    const v = c / 255
+    return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4
+  }
+  const luz = 0.2126 * canal(r) + 0.7152 * canal(g) + 0.0722 * canal(b)
+  return { marca: `${r} ${g} ${b}`, contraste: luz > 0.45 ? '28 25 23' : '255 255 255' }
+}

@@ -13,6 +13,8 @@ import { discountPercent, slugify } from '@/lib/utils'
 
 const COLORES_SUGERIDOS = ['Negro', 'Blanco', 'Beige', 'Azul', 'Gris', 'Rojo', 'Verde', 'Café', 'Rosado']
 
+const UNIDADES_POR_DEFECTO = 10
+
 export type ProductFormValues = {
   nombre: string
   slug: string
@@ -41,7 +43,7 @@ export const EMPTY_PRODUCT: ProductFormValues = {
   imagenes: [],
   tallas: [],
   colores: [],
-  stock: 0,
+  stock: UNIDADES_POR_DEFECTO,
   variantes: [],
   destacado: false,
   activo: true,
@@ -70,7 +72,9 @@ export default function ProductForm({
     return ts.flatMap((talla) => cs.map((color) => ({ talla, color })))
   }, [v.tallas, v.colores])
 
-  const stockDe = (talla: string, color: string) => v.variantes.find((x) => x.talla === talla && x.color === color)?.stock ?? 0
+  // Una talla/color nueva arranca con unidades por defecto para que la prenda no quede agotada sin querer
+  const stockDe = (talla: string, color: string) =>
+    v.variantes.find((x) => x.talla === talla && x.color === color)?.stock ?? UNIDADES_POR_DEFECTO
 
   const setStockVariante = (talla: string, color: string, stock: number) => {
     setV((p) => {
@@ -172,7 +176,7 @@ export default function ProductForm({
         <section className="card space-y-5 p-6">
           <div>
             <h2 className="font-sans text-base font-semibold">Tallas, colores e inventario</h2>
-            <p className="text-xs text-stone-500">Si agregas tallas o colores, podrás indicar cuántas unidades hay de cada combinación.</p>
+            <p className="text-xs text-stone-500">Si agregas tallas o colores, podrás indicar cuántas unidades hay de cada combinación. Cada una arranca con 10; pon 0 en las que no tengas.</p>
           </div>
           <div>
             <label className="label">Tallas</label>

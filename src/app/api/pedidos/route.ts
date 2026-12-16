@@ -53,6 +53,19 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: 'Método de pago no disponible' }, { status: 400 })
   }
 
+  // Si la tienda limita los municipios de entrega, la ciudad debe ser una de ellos
+  if (config.ciudadesEnvio.length > 0) {
+    const normal = (t: string) => t.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim()
+    const ciudad = config.ciudadesEnvio.find((c) => normal(c) === normal(data.cliente.ciudad))
+    if (!ciudad) {
+      return NextResponse.json(
+        { error: `Por ahora solo hacemos domicilios en ${config.zonaEnvio}: ${config.ciudadesEnvio.join(', ')}` },
+        { status: 400 }
+      )
+    }
+    data.cliente.ciudad = ciudad
+  }
+
   await expirarPagosVencidos()
 
   try {
