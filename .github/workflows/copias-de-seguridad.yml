@@ -1,0 +1,55 @@
+# Copias de seguridad diarias de la base de datos de cada tienda (incluye las fotos, que viven en la base).
+#
+# Configuración (GitHub → Settings → Secrets and variables → Actions):
+#   Variable  CLIENTES_COPIAS   ["FRESH1991"]            lista de tiendas (mayúsculas, sin espacios)
+#   Secreto   DB_FRESH1991      postgresql://…           dirección PÚBLICA de la base de datos en Railway
+#   Secreto   CLAVE_COPIAS      una frase larga          con ella se cifran las copias; guárdala aparte
+#
+# Cada copia queda cifrada (AES-256) como "artefacto" del flujo y GitHub la borra a los 7 días,
+# así siempre hay 7 copias diarias. Restaurar: ver docs/SEGURIDAD-Y-COPIAS.md
+name: Copias de seguridad
+
+on:
+  schedule:
+    - cron: '17 8 * * *' # todos los días a las 3:17 a. m. hora de Colombia
+  workflow_dispatch: # también se puede lanzar a mano desde la pestaña Actions
+
+permissions:
+  contents: read
+
+jobs:
+  copia:
+    if: vars.CLIENTES_COPIAS != ''
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        cliente: ${{ fromJSON(vars.CLIENTES_COPIAS || '["NINGUNO"]') }}
+    steps:
+      - name: Copia cifrada de ${{ matrix.cliente }}
+        env:
+          DATABASE_URL: ${{ secrets[format('DB_{0}', matrix.cliente)] }}
+          CLAVE: ${{ secrets.CLAVE_COPIAS }}
+          CLIENTE: ${{ matrix.cliente }}
+        run: |
+          set -euo pipefail
+          if [ -z "${DATABASE_URL}" ]; then echo "::error::Falta el secreto DB_${CLIENTE}"; exit 1; fi
+          if [ -z "${CLAVE}" ]; then echo "::error::Falta el secreto CLAVE_COPIAS"; exit 1; fi
+          FECHA=$(date -u +%Y-%m-%d)
+          # pg_dump 17 sirve para bases Postgres 16 y 17 (las de Railway)
+          docker run --rm -e DATABASE_URL postgres:17-alpine \
+            sh -c 'pg_dump --format=custom --no-owner --no-acl "$DATABASE_URL"' > copia.dump
+          test -s copia.dump
+          gpg --batch --yes --pinentry-mode loopback --passphrase "${CLAVE}" \
+            --symmetric --cipher-algo AES256 -o "copia-${CLIENTE}-${FECHA}.dump.gpg" copia.dump
+          rm -f copia.dump
+          ls -lh ./*.gpg
+
+      - name: Guardar la copia 7 días
+        uses: actions/upload-artifact@v4
+        with:
+          name: copia-${{ matrix.cliente }}-${{ github.run_id }}
+          path: copia-*.dump.gpg
+          retention-days: 7
+          if-no-files-found: error

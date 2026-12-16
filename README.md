@@ -2,6 +2,18 @@
 
 Tienda de ropa para Colombia (precios en COP) con catálogo, carrito, pedidos por WhatsApp y panel de administración.
 
+Cada cliente tiene **su propia tienda** (un proyecto de Railway con su base de datos), con su nombre, logo, color de marca, WhatsApp y zona de envíos.
+
+## Guías
+
+| Para | Guía |
+| --- | --- |
+| Montar la tienda de un cliente nuevo y su vista previa | [docs/NUEVO-CLIENTE.md](docs/NUEVO-CLIENTE.md) |
+| Cargar el catálogo (CSV o JSON + carpeta de fotos) | [docs/CARGAR-CATALOGO.md](docs/CARGAR-CATALOGO.md) |
+| Conectar el dominio del cliente con HTTPS | [docs/DOMINIO-PROPIO.md](docs/DOMINIO-PROPIO.md) |
+| Copias de seguridad, accesos y dependencias | [docs/SEGURIDAD-Y-COPIAS.md](docs/SEGURIDAD-Y-COPIAS.md) |
+| Guía para el dueño de la tienda | [docs/GUIA-DEL-PANEL.md](docs/GUIA-DEL-PANEL.md) |
+
 ## Funcionalidades
 
 **Tienda**
@@ -17,7 +29,8 @@ Tienda de ropa para Colombia (precios en COP) con catálogo, carrito, pedidos po
 - Productos: crear/editar con subida de fotos (se optimizan y se guardan en la base de datos), precio anterior (descuento), tallas × colores con unidades por combinación, visible/destacado.
 - Categorías con imagen y orden.
 - Pedidos: filtros por estado, búsqueda, cambio de estado (cancelar devuelve el stock), marcar pagado, escribir al cliente por WhatsApp.
-- Configuración: nombre, anuncio, portada, contacto y redes, costo de envío y envío gratis, métodos de pago, datos de transferencia, cambio de correo/contraseña.
+- Configuración: nombre, logo, color de marca, anuncio, portada, contacto y redes, zona y tiempo de entrega, municipios permitidos, costo de envío y envío gratis, métodos de pago, datos de transferencia, cambio de correo/contraseña.
+- Botón "Marcar agotado" en la lista de productos; lista en tarjetas en el celular.
 
 El inventario se descuenta al crear el pedido (de forma atómica, sin sobreventa) y se repone si el pedido se cancela.
 
@@ -27,7 +40,9 @@ El inventario se descuenta al crear el pedido (de forma atómica, sin sobreventa
 2. Variables:
    - `DATABASE_URL` → referencia a la del Postgres (`${{Postgres.DATABASE_URL}}`).
    - `NEXTAUTH_SECRET` → recomendado (`openssl rand -base64 32`). Si falta se deriva uno automáticamente.
-   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` → opcional, administrador inicial (por defecto `admin@tienda.com` / `admin123`).
+   - `ADMIN_EMAIL` / `ADMIN_PASSWORD` → administrador inicial. En producción, si falta `ADMIN_PASSWORD` se genera una aleatoria y se muestra una vez en los logs.
+   - `SEED_DEMO=0` → para tiendas de clientes (no carga el catálogo de muestra).
+   - `NOINDEX=1` → opcional, para que Google no indexe la tienda en un dominio de prueba (la dirección `*.up.railway.app` ya va sin indexar).
    - `WOMPI_PUBLIC_KEY`, `WOMPI_INTEGRITY_SECRET`, `WOMPI_EVENTS_SECRET` → habilitan el pago en línea (ver abajo).
 3. Al arrancar, `scripts/start.sh` sincroniza el esquema (`prisma db push`), crea admin/configuración/categorías base si faltan y lanza el servidor. Healthcheck: `/api/health`.
 
@@ -56,4 +71,12 @@ npm run db:push && npm run db:seed
 npm run dev                   # http://localhost:3000
 ```
 
-Stack: Next.js 14 (App Router) · Prisma 5 + PostgreSQL · NextAuth (credenciales) · Tailwind CSS · Wompi.
+Comprobaciones:
+
+```bash
+npm run typecheck             # TypeScript
+npm run lint                  # ESLint
+npm run test:e2e              # prueba de punta a punta en celular contra una tienda local (BASE_URL, ADMIN_EMAIL, ADMIN_PASSWORD)
+```
+
+Stack: Next.js 16 (App Router) · React 19 · Prisma 5 + PostgreSQL · NextAuth (credenciales) · Tailwind CSS · Wompi.
