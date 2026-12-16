@@ -21,7 +21,7 @@ export default function SearchOverlay({
   const router = useRouter()
   const input = useRef<HTMLInputElement>(null)
   const [q, setQ] = useState('')
-  const [res, setRes] = useState<{ productos: Resultado[]; total: number } | null>(null)
+  const [resultado, setRes] = useState<{ productos: Resultado[]; total: number } | null>(null)
   const [loading, setLoading] = useState(false)
 
   useEffect(() => {
@@ -38,13 +38,10 @@ export default function SearchOverlay({
 
   useEffect(() => {
     const term = q.trim()
-    if (term.length < 2) {
-      setRes(null)
-      return
-    }
-    setLoading(true)
+    if (term.length < 2) return
     const ctrl = new AbortController()
     const t = setTimeout(() => {
+      setLoading(true)
       fetch(`/api/buscar?q=${encodeURIComponent(term)}`, { signal: ctrl.signal })
         .then((r) => r.json())
         .then((d) => setRes(d))
@@ -58,6 +55,9 @@ export default function SearchOverlay({
   }, [q])
 
   if (!open) return null
+
+  // Con menos de 2 letras no se muestran resultados (los anteriores quedan ocultos).
+  const res = q.trim().length >= 2 ? resultado : null
 
   const verTodo = () => {
     const term = q.trim()

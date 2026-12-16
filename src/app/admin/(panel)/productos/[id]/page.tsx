@@ -6,7 +6,8 @@ import { prisma } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
-export default async function EditarProductoPage({ params }: { params: { id: string } }) {
+export default async function EditarProductoPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const [producto, categorias] = await Promise.all([
     prisma.producto.findUnique({ where: { id: params.id }, include: { variantes: true } }),
     prisma.categoria.findMany({ orderBy: { orden: 'asc' }, select: { id: true, nombre: true } }),

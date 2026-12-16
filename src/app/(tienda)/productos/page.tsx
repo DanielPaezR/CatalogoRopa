@@ -5,7 +5,8 @@ export const dynamic = 'force-dynamic'
 
 export const metadata: Metadata = { title: 'Catálogo' }
 
-export default function ProductosPage({ searchParams }: { searchParams: Record<string, string | string[] | undefined> }) {
+export default async function ProductosPage(props: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const searchParams = await props.searchParams
   const ofertas = searchParams.ofertas === '1'
   return (
     <CatalogView

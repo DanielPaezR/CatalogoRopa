@@ -3,7 +3,8 @@ import { prisma } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
 
-export async function GET(_req: Request, { params }: { params: { id: string } }) {
+export async function GET(_req: Request, ctx: { params: Promise<{ id: string }> }) {
+  const params = await ctx.params
   const imagen = await prisma.imagen.findUnique({ where: { id: params.id } })
   if (!imagen) return new NextResponse('No encontrada', { status: 404 })
 

@@ -15,7 +15,7 @@ import { baseUrlFromHeaders, cn, discountPercent, formatPrice } from '@/lib/util
 
 export const dynamic = 'force-dynamic'
 
-type Props = { params: { slug: string } }
+type Props = { params: Promise<{ slug: string }> }
 
 const getProducto = (slug: string) =>
   prisma.producto.findUnique({
@@ -23,7 +23,8 @@ const getProducto = (slug: string) =>
     include: { categoria: true, variantes: { select: { id: true, talla: true, color: true, stock: true } } },
   })
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const p = await getProducto(params.slug)
   if (!p) return { title: 'Producto no encontrado' }
   return {
@@ -33,7 +34,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   }
 }
 
-export default async function ProductoPage({ params }: Props) {
+export default async function ProductoPage(props: Props) {
+  const params = await props.params
   const [producto, config] = await Promise.all([getProducto(params.slug), getConfig()])
   if (!producto || !producto.activo) notFound()
 
@@ -54,7 +56,7 @@ export default async function ProductoPage({ params }: Props) {
   const relacionados = [...mismaCategoria, ...otros.filter((o) => !mismaCategoria.some((m) => m.id === o.id))].slice(0, 10)
 
   const descuento = discountPercent(producto.precio, producto.precioAnterior)
-  const url = `${baseUrlFromHeaders(headers())}/productos/${producto.slug}`
+  const url = `${baseUrlFromHeaders(await headers())}/productos/${producto.slug}`
   const metodos = [
     config.pagoContraentrega && METODO_LABEL.CONTRAENTREGA,
     config.pagoTransferencia && METODO_LABEL.TRANSFERENCIA,

@@ -16,7 +16,8 @@ const PAGE = 30
 
 type SP = Record<string, string | undefined>
 
-export default async function AdminProductosPage({ searchParams }: { searchParams: SP }) {
+export default async function AdminProductosPage(props: { searchParams: Promise<SP> }) {
+  const searchParams = await props.searchParams
   const { q, categoria, estado, stock } = searchParams
   const page = Math.max(1, Number(searchParams.page) || 1)
 

@@ -40,6 +40,7 @@ export default function CheckoutForm({ costoEnvio, envioGratisDesde, metodos, in
   useEffect(() => {
     try {
       const saved = localStorage.getItem(STORAGE)
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- leer localStorage después de montar evita diferencias de hidratación
       if (saved) setForm((f) => ({ ...f, ...JSON.parse(saved), notas: '' }))
     } catch {
       /* ignorar */

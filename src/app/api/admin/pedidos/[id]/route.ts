@@ -12,7 +12,8 @@ const schema = z.object({
   pagado: z.boolean().optional(),
 })
 
-export async function PATCH(req: NextRequest, { params }: { params: { id: string } }) {
+export async function PATCH(req: NextRequest, ctx: { params: Promise<{ id: string }> }) {
+  const params = await ctx.params
   const { error } = await requireAdminApi()
   if (error) return error
 

@@ -6,9 +6,10 @@ import { guardarProducto, productoSchema } from '@/lib/productos'
 
 export const dynamic = 'force-dynamic'
 
-type Ctx = { params: { id: string } }
+type Ctx = { params: Promise<{ id: string }> }
 
-export async function PUT(req: NextRequest, { params }: Ctx) {
+export async function PUT(req: NextRequest, ctx: Ctx) {
+  const params = await ctx.params
   const { error } = await requireAdminApi()
   if (error) return error
 
@@ -30,7 +31,8 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
 
 const patchSchema = z.object({ activo: z.boolean().optional(), destacado: z.boolean().optional() })
 
-export async function PATCH(req: NextRequest, { params }: Ctx) {
+export async function PATCH(req: NextRequest, ctx: Ctx) {
+  const params = await ctx.params
   const { error } = await requireAdminApi()
   if (error) return error
 
@@ -45,7 +47,8 @@ export async function PATCH(req: NextRequest, { params }: Ctx) {
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: Ctx) {
+export async function DELETE(_req: NextRequest, ctx: Ctx) {
+  const params = await ctx.params
   const { error } = await requireAdminApi()
   if (error) return error
 

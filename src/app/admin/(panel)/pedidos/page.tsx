@@ -12,7 +12,8 @@ export const dynamic = 'force-dynamic'
 
 const PAGE = 30
 
-export default async function AdminPedidosPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default async function AdminPedidosPage(props: { searchParams: Promise<Record<string, string | undefined>> }) {
+  const searchParams = await props.searchParams
   const { estado, q } = searchParams
   const page = Math.max(1, Number(searchParams.page) || 1)
 

@@ -6,16 +6,18 @@ import { prisma } from '@/lib/db'
 export const dynamic = 'force-dynamic'
 
 type Props = {
-  params: { slug: string }
-  searchParams: Record<string, string | string[] | undefined>
+  params: Promise<{ slug: string }>
+  searchParams: Promise<Record<string, string | string[] | undefined>>
 }
 
-export async function generateMetadata({ params }: Props): Promise<Metadata> {
+export async function generateMetadata(props: Props): Promise<Metadata> {
+  const params = await props.params
   const c = await prisma.categoria.findUnique({ where: { slug: params.slug }, select: { nombre: true } })
   return { title: c?.nombre ?? 'Categoría' }
 }
 
-export default async function CategoriaPage({ params, searchParams }: Props) {
+export default async function CategoriaPage(props: Props) {
+  const [params, searchParams] = await Promise.all([props.params, props.searchParams])
   const categoria = await prisma.categoria.findUnique({ where: { slug: params.slug } })
   if (!categoria || !categoria.activo) notFound()
 

@@ -30,6 +30,7 @@ export default function CatalogShell({ productos, total, page, pages, ordenes, t
 
   useEffect(() => {
     try {
+      // eslint-disable-next-line react-hooks/set-state-in-effect -- leer localStorage después de montar evita diferencias de hidratación
       setDense(localStorage.getItem(DENSITY_KEY) === '1')
     } catch {
       /* ignorar */
@@ -187,6 +188,7 @@ export default function CatalogShell({ productos, total, page, pages, ordenes, t
         </div>
       )}
 
+      {open && (
       <FilterDrawer
         open={open}
         onClose={() => setOpen(false)}
@@ -196,6 +198,7 @@ export default function CatalogShell({ productos, total, page, pages, ordenes, t
         tallas={tallas}
         colores={colores}
       />
+      )}
     </>
   )
 }

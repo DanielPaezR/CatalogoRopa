@@ -30,7 +30,7 @@ export default async function ConfiguracionPage() {
             activo: wompiEnabled(),
             pruebas: wompiSandbox(),
             eventos: Boolean(process.env.WOMPI_EVENTS_SECRET),
-            urlEventos: `${baseUrlFromHeaders(headers())}/api/wompi/eventos`,
+            urlEventos: `${baseUrlFromHeaders(await headers())}/api/wompi/eventos`,
           }}
         />
         <section className="card flex flex-wrap items-center justify-between gap-4 p-6">

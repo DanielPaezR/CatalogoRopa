@@ -30,6 +30,7 @@ export function FavoritesProvider({ children }: { children: React.ReactNode }) {
       const raw = localStorage.getItem(KEY)
       if (raw) {
         const parsed = JSON.parse(raw)
+        // eslint-disable-next-line react-hooks/set-state-in-effect -- leer localStorage después de montar evita diferencias de hidratación
         if (Array.isArray(parsed)) setItems(parsed.filter((i) => i && i.id))
       }
     } catch {

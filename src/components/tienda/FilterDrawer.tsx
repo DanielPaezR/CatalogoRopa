@@ -15,6 +15,16 @@ export type FilterState = {
   disponibles: boolean
 }
 
+function Section({ title, children }: { title: string; children: React.ReactNode }) {
+  return (
+    <section className="border-b border-black/10 py-6">
+      <h3 className="mb-4 font-sans text-[11px] font-medium uppercase tracking-label">{title}</h3>
+      {children}
+    </section>
+  )
+}
+
+/** Se monta solo mientras está abierto, así su estado arranca siempre desde los filtros actuales. */
 export default function FilterDrawer({
   open,
   onClose,
@@ -35,10 +45,6 @@ export default function FilterDrawer({
   const [f, setF] = useState(initial)
 
   useEffect(() => {
-    if (open) setF(initial)
-  }, [open, initial])
-
-  useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => e.key === 'Escape' && onClose()
     document.addEventListener('keydown', onKey)
@@ -50,13 +56,6 @@ export default function FilterDrawer({
   }, [open, onClose])
 
   if (!open) return null
-
-  const Section = ({ title, children }: { title: string; children: React.ReactNode }) => (
-    <section className="border-b border-black/10 py-6">
-      <h3 className="mb-4 font-sans text-[11px] font-medium uppercase tracking-label">{title}</h3>
-      {children}
-    </section>
-  )
 
   return (
     <div className="fixed inset-0 z-[55]" role="dialog" aria-modal="true" aria-label="Filtros">

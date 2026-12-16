@@ -53,11 +53,14 @@ export default function Header({ nombreTienda, anuncios, categorias }: Props) {
     return () => window.removeEventListener('scroll', onScroll)
   }, [])
 
-  useEffect(() => {
+  // Al cambiar de página se cierran los menús (ajuste de estado durante el render, patrón recomendado por React).
+  const [rutaPrevia, setRutaPrevia] = useState(pathname)
+  if (pathname !== rutaPrevia) {
+    setRutaPrevia(pathname)
     setMenu(false)
     setMega(false)
     setSearch(false)
-  }, [pathname])
+  }
 
   useEffect(() => {
     document.body.style.overflow = menu ? 'hidden' : ''

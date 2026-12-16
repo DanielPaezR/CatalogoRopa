@@ -5,9 +5,10 @@ import { categoriaSchema, slugCategoria } from '@/lib/categorias'
 
 export const dynamic = 'force-dynamic'
 
-type Ctx = { params: { id: string } }
+type Ctx = { params: Promise<{ id: string }> }
 
-export async function PUT(req: NextRequest, { params }: Ctx) {
+export async function PUT(req: NextRequest, ctx: Ctx) {
+  const params = await ctx.params
   const { error } = await requireAdminApi()
   if (error) return error
 
@@ -27,7 +28,8 @@ export async function PUT(req: NextRequest, { params }: Ctx) {
   }
 }
 
-export async function DELETE(_req: NextRequest, { params }: Ctx) {
+export async function DELETE(_req: NextRequest, ctx: Ctx) {
+  const params = await ctx.params
   const { error } = await requireAdminApi()
   if (error) return error
 

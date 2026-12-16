@@ -24,6 +24,8 @@ export type ProductCardData = {
 }
 
 const NUEVO_DIAS = 21
+// Momento de carga de la página: referencia para marcar productos como "Nuevo".
+const AHORA = Date.now()
 
 export default function ProductCard({
   producto: p,
@@ -37,7 +39,7 @@ export default function ProductCard({
   const { add, setOpen } = useCart()
   const descuento = discountPercent(p.precio, p.precioAnterior)
   const agotado = p.stock <= 0
-  const nuevo = p.createdAt ? Date.now() - new Date(p.createdAt).getTime() < NUEVO_DIAS * 864e5 : false
+  const nuevo = p.createdAt ? AHORA - new Date(p.createdAt).getTime() < NUEVO_DIAS * 864e5 : false
   const variantes = p.variantes ?? []
   const colores = p.colores ?? []
   const tallas = p.tallas ?? []

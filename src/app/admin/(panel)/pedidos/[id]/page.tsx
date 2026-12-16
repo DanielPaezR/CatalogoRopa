@@ -18,7 +18,8 @@ const MENSAJE_ESTADO: Record<string, string> = {
   CANCELADO: 'tu pedido fue cancelado',
 }
 
-export default async function AdminPedidoPage({ params }: { params: { id: string } }) {
+export default async function AdminPedidoPage(props: { params: Promise<{ id: string }> }) {
+  const params = await props.params
   const [pedido, config] = await Promise.all([
     prisma.pedido.findUnique({ where: { id: params.id }, include: { items: { include: { producto: { select: { id: true, slug: true } } } } } }),
     getConfig(),

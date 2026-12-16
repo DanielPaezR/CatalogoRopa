@@ -14,13 +14,11 @@ export const metadata: Metadata = { title: 'Tu pedido', robots: { index: false }
 
 const PASOS = ['PENDIENTE', 'CONFIRMADO', 'ENVIADO', 'ENTREGADO']
 
-export default async function PedidoPage({
-  params,
-  searchParams,
-}: {
-  params: { id: string }
-  searchParams: { nuevo?: string; id?: string; env?: string }
+export default async function PedidoPage(props: {
+  params: Promise<{ id: string }>
+  searchParams: Promise<{ nuevo?: string; id?: string; env?: string }>
 }) {
+  const [params, searchParams] = await Promise.all([props.params, props.searchParams])
   // Al volver del checkout de Wompi llega ?id=<transacción>: se verifica contra el API de Wompi.
   if (searchParams.id) {
     const tx = await consultarTransaccion(searchParams.id)
